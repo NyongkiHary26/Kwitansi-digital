@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Kwitansi Digital - Corsa SI Unkriswina</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #receipt-view, #receipt-view * { visibility: visible; }
+            #receipt-view { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen py-10 px-4 flex flex-col items-center">
+
+    <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 no-print">
+            <div class="border-b border-slate-100 pb-4 mb-6">
+                <h2 class="text-xl font-bold text-slate-800">✍️ Input Pembayaran Tunai</h2>
+                <p class="text-xs text-slate-400 mt-1">Isi form untuk membuat kwitansi digital otomatis</p>
+            </div>
+            
+            <form id="receiptForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Pembayar</label>
+                    <input type="text" id="inputNama" placeholder="Nama Lengkap & Gelar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Status</label>
+                        <select id="inputStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+                            <option value="Mahasiswa">Mahasiswa</option>
+                            <option value="Dosen">Dosen</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="labelNIM" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">NIM</label>
+                        <input type="text" id="inputIdentitas" placeholder="Nomor Induk" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipe Pembayaran</label>
+                        <select id="inputTipe" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+                            <option value="DP (Minimal 50%)">DP (MIN 50% atau Rp90.000)</option>
+                            <option value="Lunas">Lunas (Rp180.000)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Jumlah Uang (Rp)</label>
+                        <input type="number" id="inputJumlah" value="90000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Penerima (Bendahara/Ketua)</label>
+                    <select id="inputPenerima" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+                        <option value="Amel (Bendahara)">Amel (Bendahara)</option>
+                        <option value="Nyongki (Ketua)">Nyongki (Ketua)</option>
+                    </select>
+                </div>
+
+                <button type="button" onclick="generateReceipt()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition duration-200 text-sm shadow-md shadow-indigo-100 flex items-center justify-center gap-2">
+                    🔄 Update Kwitansi
+                </button>
+            </form>
+        </div>
+
+        <div class="flex flex-col justify-between">
+            <div id="receipt-view" class="bg-white border border-slate-200 p-8 rounded-2xl shadow-xl relative overflow-hidden bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px]">
+                
+                <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/50 rounded-full blur-3xl -mr-10 -mt-10 opacity-20"></div>
+                
+                <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-5 mb-5 gap-3">
+                    <img src="Logo-HMP-removebg-preview.png" alt="Logo HMP" class="w-16 h-16 object-contain flex-shrink-0">
+                    
+                    <div class="text-center flex-1">
+                        <span class="bg-indigo-50 text-indigo-700 text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Kwitansi Digital Resmi</span>
+                        <h1 class="text-base font-black text-slate-800 mt-1 tracking-tight uppercase leading-tight">HMP Sistem Informasi</h1>
+                        <p class="text-[11px] font-semibold text-slate-500">Universitas Kristen Wira Wacana Sumba</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Pemesanan Corsa (PDL) Kloter 2</p>
+                    </div>
+                    
+                    <img src="logo_unkriswina.png" alt="Logo Unkriswina" class="w-16 h-16 object-contain flex-shrink-0">
+                </div>
+
+                <div class="flex justify-between items-center bg-slate-50 px-3 py-1.5 rounded-xl mb-4 text-xs">
+                    <div>
+                        <span class="text-slate-400">No. Nota:</span>
+                        <span id="notaNo" class="font-bold text-slate-700">SI-2026-0000</span>
+                    </div>
+                    <div class="text-right">
+                        <span id="notaDate" class="text-slate-500 font-medium">10 Juni 2026</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5 text-sm text-slate-600">
+                    <div class="grid grid-cols-3 border-b border-slate-100 pb-2">
+                        <span class="text-slate-400 font-medium">Telah Diterima Dari</span>
+                        <span id="viewNama" class="col-span-2 font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-slate-100 pb-2">
+                        <span class="text-slate-400 font-medium">Status / ID</span>
+                        <span id="viewIdentitas" class="col-span-2 text-slate-700">-</span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-slate-100 pb-2">
+                        <span class="text-slate-400 font-medium">Untuk Pembayaran</span>
+                        <span id="viewUntuk" class="col-span-2 text-slate-700">Pemesanan Kemeja Corsa SI (Kloter 2)</span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-slate-100 pb-2">
+                        <span class="text-slate-400 font-medium">Keterangan Tipe</span>
+                        <span id="viewTipe" class="col-span-2 text-indigo-600 font-medium font-mono bg-indigo-50 px-2 py-0.5 rounded-md inline-block w-fit text-xs">-</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-2 flex justify-between items-end">
+                    <div class="bg-slate-900 text-white px-5 py-2.5 rounded-xl border border-slate-800 shadow-md">
+                        <p class="text-[9px] uppercase tracking-wider text-slate-400 font-medium">Jumlah Nominal</p>
+                        <p id="viewJumlah" class="text-base font-black tracking-wide mt-0.5">Rp0</p>
+                    </div>
+                    
+                    <div class="text-center w-36 border-t border-slate-200 pt-1.5">
+                        <p class="text-[9px] text-slate-400 uppercase tracking-wider mb-8">Penerima Cash</p>
+                        <p id="viewPenerima" class="text-xs font-bold text-slate-800 border-b border-slate-400 pb-0.5 inline-block">-</p>
+                        <p class="text-[9px] text-slate-400 mt-0.5">Pengurus HMP SI</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-[10px] text-slate-500 grid grid-cols-2 gap-2 text-center border border-slate-100">
+                        <div>
+                            <p class="font-bold text-slate-600">📞 Kontak Bendahara (Amel)</p>
+                            <p>+62 812-5192-6477</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-600">📞 Kontak Ketua (Nyongki)</p>
+                            <p>+62 813-2903-3875</p>
+                        </div>
+                    </div>
+                    <p class="text-[9px] text-slate-300 tracking-widest uppercase text-center mt-3">✨ Simpan bukti ini untuk diupload ke Google Form ✨</p>
+                </div>
+            </div>
+
+            <div class="mt-4 no-print">
+                <button onclick="window.print()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition duration-200 text-sm shadow-md shadow-emerald-100 flex items-center justify-center gap-2 cursor-pointer">
+                    📥 Ekstrak / Cetak ke PDF
+                </button>
+                <p class="text-center text-xs text-slate-400 mt-2">Tips: Pada menu print, ubah Destination menjadi <b>"Save as PDF"</b></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Mengubah label secara dinamis sesuai pilihan status (NIM/NIDN)
+        document.getElementById('inputStatus').addEventListener('change', function() {
+            const label = document.getElementById('labelNIM');
+            label.textContent = this.value === 'Mahasiswa' ? 'NIM' : 'NIDN';
+        });
+
+        // Generate nomor nota acak otomatis saat halaman dibuka
+        window.onload = function() {
+            const randNo = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('notaNo').textContent = `SI-2026-${randNo}`;
+            
+            // Set tanggal hari ini
+            const opsiTanggal = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('notaDate').textContent = new Date().toLocaleDateString('id-ID', opsiTanggal);
+            
+            generateReceipt(); // Trigger isi awal kosong/default
+        };
+
+        // Fungsi memperbarui isi kwitansi secara live
+        function generateReceipt() {
+            const nama = document.getElementById('inputNama').value || 'Nama Lengkap';
+            const status = document.getElementById('inputStatus').value;
+            const identitas = document.getElementById('inputIdentitas').value || '------';
+            const tipe = document.getElementById('inputTipe').value;
+            const jumlah = document.getElementById('inputJumlah').value || '0';
+            const penerima = document.getElementById('inputPenerima').value;
+
+            // Format Rupiah
+            const formatter = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            });
+
+            // Update ke tampilan kwitansi di sebelah kanan
+            document.getElementById('viewNama').textContent = nama;
+            document.getElementById('viewIdentitas').textContent = `${status} (${identitas})`;
+            document.getElementById('viewTipe').textContent = tipe;
+            document.getElementById('viewJumlah').textContent = formatter.format(jumlah);
+            document.getElementById('viewPenerima').textContent = penerima.split(' ')[0]; // Ambil nama depan saja untuk ttd
+        }
+    </script>
+</body>
+</html>
